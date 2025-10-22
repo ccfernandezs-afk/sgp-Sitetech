@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard de Proyectos{% endblock %}
+
+{% block content %}
+<h2>Dashboard</h2>
+
+{% if user.role == 'ADMIN' or user.is_superuser %}
+<div class="mb-3">
+    <a href="{% url 'proyecto-crear' %}" class="btn btn-success">Crear Nuevo Proyecto</a>
+</div>
+{% endif %}
+
+<div class="row">
+    <div class="col-md-4">
+        <h4 class="text-primary">En Curso ({{ proyectos_en_curso.count }})</h4>
+        {% for proyecto in proyectos_en_curso %}
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">{{ proyecto.nombre }}</h5>
+                    <h6 class="card-subtitle mb-2 text-muted">{{ proyecto.cliente }}</h6>
+                    <p class="card-text">Término: {{ proyecto.fecha_termino }}</p>
+                    <a href="{% url 'proyecto-detalle' proyecto.pk %}" class="card-link">Ver Detalles</a>
+                </div>
+            </div>
+        {% empty %}
+            <p>No hay proyectos en curso.</p>
+        {% endfor %}
+    </div>
+    
+    <div class="col-md-4">
+        <h4 class="text-warning">Pendientes ({{ proyectos_pendientes.count }})</h4>
+        {% for proyecto in proyectos_pendientes %}
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">{{ proyecto.nombre }}</h5>
+                    <h6 class="card-subtitle mb-2 text-muted">{{ proyecto.cliente }}</h6>
+                    <p class="card-text">Término: {{ proyecto.fecha_termino }}</p>
+                    <a href="{% url 'proyecto-detalle' proyecto.pk %}" class="card-link">Ver Detalles</a>
+                </div>
+            </div>
+        {% empty %}
+            <p>No hay proyectos pendientes.</p>
+        {% endfor %}
+    </div>
+
+    <div class="col-md-4">
+        <h4 class="text-success">Finalizados ({{ proyectos_finalizados.count }})</h4>
+        {% for proyecto in proyectos_finalizados %}
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">{{ proyecto.nombre }}</h5>
+                    <h6 class="card-subtitle mb-2 text-muted">{{ proyecto.cliente }}</h6>
+                    <p class="card-text">Término: {{ proyecto.fecha_termino }}</p>
+                    <a href="{% url 'proyecto-detalle' proyecto.pk %}" class="card-link">Ver Detalles</a>
+                </div>
+            </div>
+        {% empty %}
+            <p>No hay proyectos finalizados.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

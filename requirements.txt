@@ -1,0 +1,12 @@
+# Core
+Django>=4.2
+gunicorn # Para producción
+
+# Base de Datos
+psycopg2-binary # Adaptador de PostgreSQL
+
+# Utilidades
+Pillow # Para manejar ImageField (evidencia fotográfica)
+WeasyPrint # Para generar PDFs desde HTML (reportes)
+django-crispy-forms # (Recomendado) Para renderizar formularios con Bootstrap
+crispy-bootstrap5 # (Recomendado)

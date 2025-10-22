@@ -1,0 +1,29 @@
+# Entornos Virtuales
+.env
+.venv
+env/
+venv/
+ENV/
+
+# Archivos compilados de Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Base de datos local
+db.sqlite3
+db.sqlite3-journal
+
+# Archivos subidos por los usuarios (fotos, PDFs)
+media/
+
+# Carpeta de archivos estáticos de despliegue
+static_root/
+
+# Carpetas de configuración de editores de código
+.idea/
+.vscode/
+
+# Archivos de registro (logs)
+*.log

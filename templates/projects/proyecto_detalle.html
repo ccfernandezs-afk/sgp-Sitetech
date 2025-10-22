@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+
+{% block title %}Detalle: {{ proyecto.nombre }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0">{{ proyecto.nombre }}</h2>
+            <h4 class="text-muted">{{ proyecto.cliente }}</h4>
+        </div>
+        <div>
+            {% if user.role == 'ADMIN' or user.is_superuser %}
+                <a href="{% url 'proyecto-editar' proyecto.pk %}" class="btn btn-warning me-2">
+                    Editar Proyecto
+                </a>
+            {% endif %}
+            <a href="{% url 'dashboard' %}" class="btn btn-secondary me-2">Volver al Dashboard</a>
+            <a href="{% url 'generar-reporte-pdf' proyecto.pk %}" class="btn btn-danger" target="_blank">
+                Generar Reporte PDF
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h4>Datos del Proyecto</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <strong>Estado:</strong>
+                            <p>
+                                {% if proyecto.estado == 'PENDIENTE' %}
+                                    <span class="badge bg-warning text-dark">Pendiente</span>
+                                {% elif proyecto.estado == 'EN_CURSO' %}
+                                    <span class="badge bg-primary">En Curso</span>
+                                {% elif proyecto.estado == 'FINALIZADO' %}
+                                    <span class="badge bg-success">Finalizado</span>
+                                {% else %}
+                                    <span class="badge bg-info">{{ proyecto.get_estado_display }}</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Trabajadores Asignados:</strong>
+                            <ul>
+                                {% for user in proyecto.asignado_a.all %}
+                                    <li>{{ user.get_full_name|default:user.username }}</li>
+                                {% empty %}
+                                    <li>Sin asignar</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <strong>Fecha de Inicio:</strong>
+                            <p>{{ proyecto.fecha_inicio }}</p>
+                        </div>
+                        <div class="col-md-4">
+                            <strong>Fecha de Término:</strong>
+                            <p>{{ proyecto.fecha_termino }}</p>
+                        </div>
+                        <div class="col-md-4">
+                            <strong>Plazo del Cliente:</strong>
+                            <p>{{ proyecto.plazo_cliente|default:"N/A" }}</p>
+                        </div>
+                    </div>
+                    <hr>
+                    <strong>Dirección:</strong>
+                    <p>{{ proyecto.direccion|default:"N/A" }}</p>
+                    <hr>
+                    <strong>Descripción del Proyecto:</strong>
+                    <p>{{ proyecto.descripcion|linebreaks|default:"Sin descripción." }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h5>Acta de Materiales</h5>
+                </div>
+                
+                <div class="card-body bg-light border-bottom p-3">
+                    <h6 class="mb-2">Agregar Material</h6>
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-2">
+                            <label for="{{ form_material.nombre_material.id_for_label }}" class="form-label small mb-1">Nombre Material/Equipo</label>
+                            {{ form_material.nombre_material }}
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-6">
+                                <label for="{{ form_material.cantidad.id_for_label }}" class="form-label small mb-1">Cantidad</label>
+                                {{ form_material.cantidad }}
+                            </div>
+                            <div class="col-sm-6">
+                                <label for="{{ form_material.unidad.id_for_label }}" class="form-label small mb-1">Unidad (ej: mts)</label>
+                                {{ form_material.unidad }}
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-sm btn-primary mt-2" name="submit_material">Agregar Material</button>
+                    </form>
+                </div>
+
+                <ul class="list-group list-group-flush">
+                    {% for material in proyecto.materiales.all %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span> {{ material.nombre_material }}
+                                <span class="badge bg-secondary rounded-pill ms-2">
+                                    {{ material.cantidad }} {{ material.unidad|default:"" }}
+                                </span>
+                            </span>
+
+                            <form action="{% url 'material-eliminar' material.pk %}" method="post" class="d-inline ms-2">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger btn-sm py-0 px-1" onclick="return confirm('¿Eliminar material: {{ material.nombre_material }}?');">
+                                    &times; </button>
+                            </form>
+                            </li>
+                    {% empty %}
+                        <li class="list-group-item">No hay materiales registrados.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h5>Documentos y Certificaciones (PDF)</h5>
+                </div>
+                <div class="card-body bg-light border-bottom p-3">
+                    <h6 class="mb-2">Agregar Nuevo Documento</h6>
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="mb-2">
+                            <label for="{{ form_doc.nombre_documento.id_for_label }}" class="form-label small mb-1">Nombre</label>
+                            {{ form_doc.nombre_documento }}
+                        </div>
+                        <div class="mb-2">
+                            <label for="{{ form_doc.archivo_pdf.id_for_label }}" class="form-label small mb-1">Archivo (PDF)</label>
+                            {{ form_doc.archivo_pdf }}
+                        </div>
+                        <button type="submit" class="btn btn-sm btn-primary" name="submit_doc">Subir Documento</button>
+                    </form>
+                </div>
+                <ul class="list-group list-group-flush">
+                    {% for doc in proyecto.documentos.all %}
+                        <li class="list-group-item">
+                            <a href="{{ doc.archivo_pdf.url }}" target="_blank">
+                                {{ doc.nombre_documento }}
+                            </a>
+                            </li>
+                    {% empty %}
+                        <li class="list-group-item">No hay documentos registrados.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mt-4">
+        <div class="card-header">
+            <h4>Evidencia Fotográfica</h4>
+        </div>
+        <div class="card-body">
+            
+            <div class="card bg-light p-3 mb-4">
+                <h5>Agregar Nuevas Fotos</h5>
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="{{ form_foto.tipo.id_for_label }}" class="form-label">Tipo</label>
+                        {{ form_foto.tipo }}
+                    </div>
+                    <div class="mb-3">
+                        <label for="{{ form_foto.descripcion.id_for_label }}" class="form-label">Descripción</label>
+                        {{ form_foto.descripcion }}
+                        <div class="form-text small">Esta descripción se aplicará a todas las fotos que subas en este lote.</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="id_imagenes" class="form-label">Archivos de Imagen (múltiples)</label>
+                        <input type="file" name="imagenes" class="form-control" multiple required id="id_imagenes">
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" name="submit_foto">Subir Foto(s)</button>
+                </form>
+            </div>
+            <hr>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>Antes</h5>
+                    {% for foto in proyecto.fotos.all %}
+                        {% if foto.tipo == 'ANTES' %}
+                            <div class="mb-3 position-relative">
+                                <a href="{{ foto.imagen.url }}" target="_blank">
+                                    <img src="{{ foto.imagen.url }}" alt="{{ foto.descripcion }}" class="img-fluid img-thumbnail">
+                                </a>
+                                <p class="mt-1">{{ foto.descripcion }}</p>
+                                
+                                <form action="{% url 'foto-eliminar' foto.pk %}" method="post" class="position-absolute top-0 end-0 m-1">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('¿Estás seguro de que deseas eliminar esta foto?');">
+                                        &times;
+                                    </button>
+                                </form>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                <div class="col-md-6">
+                    <h5>Después</h5>
+                    {% for foto in proyecto.fotos.all %}
+                        {% if foto.tipo == 'DESPUES' %}
+                             <div class="mb-3 position-relative">
+                                <a href="{{ foto.imagen.url }}" target="_blank">
+                                    <img src="{{ foto.imagen.url }}" alt="{{ foto.descripcion }}" class="img-fluid img-thumbnail">
+                                </a>
+                                <p class="mt-1">{{ foto.descripcion }}</p>
+
+                                <form action="{% url 'foto-eliminar' foto.pk %}" method="post" class="position-absolute top-0 end-0 m-1">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('¿Estás seguro de que deseas eliminar esta foto?');">
+                                        &times;
+                                    </button>
+                                </form>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+            {% if not proyecto.fotos.all %}
+                <p class="text-center">No hay fotos registradas para este proyecto.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
